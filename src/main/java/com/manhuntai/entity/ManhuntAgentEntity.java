@@ -140,7 +140,7 @@ public class ManhuntAgentEntity extends ServerPlayerEntity {
         float desiredYaw = (float) (MathHelper.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0f;
         float desiredPitch = (float) -(MathHelper.atan2(dy, horiz) * (180.0 / Math.PI));
         float newYaw = MathHelper.stepUnwrappedAngleTowards(this.getYaw(), desiredYaw, maxTurnDeg);
-        float newPitch = MathHelper.clamp(MathHelper.stepAngleTowards(this.getPitch(), desiredPitch, maxTurnDeg), -90f, 90f);
+        float newPitch = MathHelper.clamp(MathHelper.stepUnwrappedAngleTowards(this.getPitch(), desiredPitch, maxTurnDeg), -90f, 90f);
         this.setYaw(newYaw);
         this.setHeadYaw(newYaw);
         this.setPitch(newPitch);
@@ -161,14 +161,14 @@ public class ManhuntAgentEntity extends ServerPlayerEntity {
         double mz = (MathHelper.cos(yawRad) * forward + MathHelper.sin(yawRad) * sideways) * speed;
         Vec3d cur = this.getVelocity();
         this.setVelocity(MathHelper.lerp(0.35, cur.x, mx), cur.y, MathHelper.lerp(0.35, cur.z, mz));
-        this.velocityModified = true;
+        this.velocityDirty = true;
     }
 
     /** Selects the first hotbar slot matching predicate; pulls from main inventory if needed. */
     public boolean selectItem(Predicate<ItemStack> predicate) {
         for (int i = 0; i < 9; i++) {
             if (predicate.test(this.getInventory().getStack(i))) {
-                this.getInventory().selectedSlot = i;
+                this.getInventory().setSelectedSlot(i);
                 return true;
             }
         }
@@ -178,7 +178,7 @@ public class ManhuntAgentEntity extends ServerPlayerEntity {
                 ItemStack prev = this.getInventory().getStack(0);
                 this.getInventory().setStack(0, stack);
                 this.getInventory().setStack(i, prev);
-                this.getInventory().selectedSlot = 0;
+                this.getInventory().setSelectedSlot(0);
                 return true;
             }
         }
@@ -210,7 +210,7 @@ public class ManhuntAgentEntity extends ServerPlayerEntity {
 
     /** Places a solid block strictly from the agent's real inventory. Never conjures blocks. */
     public boolean placeBlockFromInventory(BlockPos pos) {
-        ServerWorld world = this.getServerWorld();
+        ServerWorld world = this.getEntityWorld();
         if (!world.getBlockState(pos).isReplaceable()) return false;
         for (int i = 0; i < this.getInventory().size(); i++) {
             ItemStack stack = this.getInventory().getStack(i);
@@ -229,7 +229,7 @@ public class ManhuntAgentEntity extends ServerPlayerEntity {
     }
 
     public boolean placeSpecificBlock(BlockPos pos, Item item, BlockState state) {
-        ServerWorld world = this.getServerWorld();
+        ServerWorld world = this.getEntityWorld();
         if (!world.getBlockState(pos).isReplaceable()) return false;
         if (!consumeItem(item, 1)) return false;
         world.setBlockState(pos, state, Block.NOTIFY_ALL);

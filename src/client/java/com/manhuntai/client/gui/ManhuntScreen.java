@@ -45,9 +45,8 @@ public class ManhuntScreen extends Screen {
 
         // Game Mode
         this.addDrawableChild(CyclingButtonWidget.<ManhuntConfig.GameMode>builder(mode ->
-                        Text.literal(mode == ManhuntConfig.GameMode.I_AM_THE_HUNTER ? "I AM THE HUNTER" : "Classic Manhunt"))
+                        Text.literal(mode == ManhuntConfig.GameMode.I_AM_THE_HUNTER ? "I AM THE HUNTER" : "Classic Manhunt"), draft.gameMode)
                 .values(ManhuntConfig.GameMode.values())
-                .initially(draft.gameMode)
                 .build(left, y, panelW, 20, Text.literal("Game Mode"), (btn, val) -> {
                     draft.gameMode = val;
                     draft.clamp();
@@ -57,9 +56,8 @@ public class ManhuntScreen extends Screen {
 
         // Speedrunner Goal
         this.addDrawableChild(CyclingButtonWidget.<ManhuntConfig.SpeedrunnerGoal>builder(g ->
-                        Text.literal(pretty(g.name())))
+                        Text.literal(pretty(g.name())), draft.goal.type)
                 .values(ManhuntConfig.SpeedrunnerGoal.values())
-                .initially(draft.goal.type)
                 .build(left, y, panelW, 20, Text.literal("Speedrunner Goal"), (btn, val) -> {
                     draft.goal.type = val;
                     syncConfig();
@@ -68,9 +66,8 @@ public class ManhuntScreen extends Screen {
 
         // Hunter Difficulty
         this.addDrawableChild(CyclingButtonWidget.<ManhuntConfig.HunterDifficulty>builder(d ->
-                        Text.literal(pretty(d.name())))
+                        Text.literal(pretty(d.name())), draft.hunters.difficulty)
                 .values(ManhuntConfig.HunterDifficulty.values())
-                .initially(draft.hunters.difficulty)
                 .build(left, y, panelW, 20, Text.literal("Hunter Difficulty"), (btn, val) -> {
                     draft.hunters.difficulty = val;
                     syncConfig();
@@ -108,9 +105,8 @@ public class ManhuntScreen extends Screen {
 
         // Equipment Preset
         this.addDrawableChild(CyclingButtonWidget.<ManhuntConfig.EquipmentPreset>builder(e ->
-                        Text.literal(pretty(e.name())))
+                        Text.literal(pretty(e.name())), draft.hunters.equipmentPreset)
                 .values(ManhuntConfig.EquipmentPreset.values())
-                .initially(draft.hunters.equipmentPreset)
                 .build(left, y, panelW, 20, Text.literal("Equipment"), (btn, val) -> {
                     draft.hunters.equipmentPreset = val;
                     draft.advanced.strictSurvivalProgression = (val == ManhuntConfig.EquipmentPreset.EMPTY_SURVIVAL);
@@ -120,9 +116,8 @@ public class ManhuntScreen extends Screen {
 
         // Team Strategy
         this.addDrawableChild(CyclingButtonWidget.<ManhuntConfig.TeamStrategy>builder(s ->
-                        Text.literal(pretty(s.name())))
+                        Text.literal(pretty(s.name())), draft.hunters.teamStrategy)
                 .values(ManhuntConfig.TeamStrategy.values())
-                .initially(draft.hunters.teamStrategy)
                 .build(left, y, panelW, 20, Text.literal("Team Strategy"), (btn, val) -> {
                     draft.hunters.teamStrategy = val;
                     syncConfig();

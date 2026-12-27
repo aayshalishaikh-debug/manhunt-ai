@@ -5,7 +5,7 @@ import com.manhuntai.entity.ManhuntAgentEntity;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.Items;
-import net.minecraft.item.SwordItem;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
@@ -52,7 +52,7 @@ public final class PvpCombatController {
                 return;
             }
             if (dist > 14.0 && hunter.getHealth() > 14.0f && hunter.selectItem(s -> s.isOf(Items.ENDER_PEARL))) {
-                hunter.getMainHandStack().use(hunter.getWorld(), hunter, Hand.MAIN_HAND);
+                hunter.getMainHandStack().use(hunter.getEntityWorld(), hunter, Hand.MAIN_HAND);
                 return;
             }
         }
@@ -108,13 +108,13 @@ public final class PvpCombatController {
         // Approach with terrain-aware movement & bridging
         if (hunter.isUsingItem()) hunter.stopUsingItem();
         selectBestMeleeWeapon(hunter);
-        movement.moveToward(hunter, target.getPos(), true, true, cfg);
+        movement.moveToward(hunter, target.getEntityPos(), true, true, cfg);
     }
 
     public void retreatAndHeal(ManhuntAgentEntity hunter, Vec3d threatPos,
                                MovementAndClutchController movement, ManhuntConfig cfg) {
-        Vec3d away = hunter.getPos().subtract(threatPos).normalize();
-        Vec3d retreatTarget = hunter.getPos().add(away.multiply(12.0));
+        Vec3d away = hunter.getEntityPos().subtract(threatPos).normalize();
+        Vec3d retreatTarget = hunter.getEntityPos().add(away.multiply(12.0));
         movement.moveToward(hunter, retreatTarget, false, true, cfg);
 
         boolean selected = hunter.selectItem(s -> s.isOf(Items.ENCHANTED_GOLDEN_APPLE))
@@ -132,6 +132,6 @@ public final class PvpCombatController {
         if (hunter.selectItem(s -> s.isOf(Items.STONE_SWORD))) return;
         if (hunter.selectItem(s -> s.isOf(Items.WOODEN_SWORD))) return;
         if (hunter.selectItem(s -> s.getItem() instanceof AxeItem)) return;
-        hunter.selectItem(s -> s.getItem() instanceof SwordItem);
+        hunter.selectItem(s -> s.isIn(ItemTags.SWORDS));
     }
 }

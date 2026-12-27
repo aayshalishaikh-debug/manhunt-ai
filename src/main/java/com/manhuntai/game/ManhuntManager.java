@@ -70,14 +70,14 @@ public final class ManhuntManager {
 
         if (cfg.gameMode == ManhuntConfig.GameMode.CLASSIC_MANHUNT) {
             this.speedrunnerUuid = human.getUuid();
-            this.speedrunnerStartPos = human.getPos();
+            this.speedrunnerStartPos = human.getEntityPos();
         } else {
             // I AM THE HUNTER: spawn autonomous AI Speedrunner; human is on Hunter team
             BlockPos srPos = findSafeSurfacePos(overworld, anchor, cfg.advanced.spawnMinRadius, cfg.advanced.spawnMaxRadius, 0.0);
             ManhuntAgentEntity aiRunner = ManhuntAgentEntity.spawn(overworld, "Speedrunner_AI", srPos, true, cfg);
             spawnedAgents.add(aiRunner);
             this.speedrunnerUuid = aiRunner.getUuid();
-            this.speedrunnerStartPos = aiRunner.getPos();
+            this.speedrunnerStartPos = aiRunner.getEntityPos();
         }
 
         int aiHunters = cfg.hunters.count;
@@ -127,7 +127,7 @@ public final class ManhuntManager {
         }
 
         if (state == MatchState.WAITING_FOR_MOVE) {
-            if (speedrunnerStartPos != null && runner.getPos().squaredDistanceTo(speedrunnerStartPos) >= 0.25) {
+            if (speedrunnerStartPos != null && runner.getEntityPos().squaredDistanceTo(speedrunnerStartPos) >= 0.25) {
                 state = MatchState.ACTIVE;
                 activateAllHunters();
                 broadcast(server, "The Speedrunner moved! All Hunters are now active.");
@@ -137,7 +137,7 @@ public final class ManhuntManager {
 
         elapsedTicks++;
         if (elapsedTicks % cfg.advanced.compassUpdateIntervalTicks == 0) {
-            coordinator.updateTargetSighting(runner.getServerWorld().getRegistryKey(), runner.getPos(), elapsedTicks);
+            coordinator.updateTargetSighting(runner.getEntityWorld().getRegistryKey(), runner.getEntityPos(), elapsedTicks);
         }
         coordinator.tick(server, spawnedAgents, runner, cfg, elapsedTicks);
 
@@ -160,7 +160,7 @@ public final class ManhuntManager {
     private void checkSpeedrunnerGoal(MinecraftServer server, ServerPlayerEntity runner, ManhuntConfig cfg) {
         switch (cfg.goal.type) {
             case REACH_END -> {
-                if (runner.getWorld().getRegistryKey().equals(World.END)) {
+                if (runner.getEntityWorld().getRegistryKey().equals(World.END)) {
                     finish(server, true, "The Speedrunner reached The End! Speedrunner wins!");
                 }
             }
@@ -178,7 +178,7 @@ public final class ManhuntManager {
             case CUSTOM_OBJECTIVE -> {
                 String criteria = cfg.goal.customCriteria;
                 if (criteria != null && criteria.startsWith("dimension:minecraft:the_nether")
-                        && runner.getWorld().getRegistryKey().equals(World.NETHER)) {
+                        && runner.getEntityWorld().getRegistryKey().equals(World.NETHER)) {
                     finish(server, true, "Completed custom objective: " + cfg.goal.customName);
                 }
             }

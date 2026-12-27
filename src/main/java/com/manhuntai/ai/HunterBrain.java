@@ -31,13 +31,13 @@ public final class HunterBrain {
             return;
         }
 
-        boolean sameDimension = hunter.getWorld().getRegistryKey().equals(runner.getWorld().getRegistryKey());
+        boolean sameDimension = hunter.getEntityWorld().getRegistryKey().equals(runner.getEntityWorld().getRegistryKey());
         double distSq = sameDimension ? hunter.squaredDistanceTo(runner) : Double.MAX_VALUE;
 
         // 2. Low-health retreat and healing using actual food / golden apples
         if (hunter.getHealth() <= profile.retreatHealthThreshold && hasHealing(hunter)) {
             state = State.RETREAT_HEAL;
-            combat.retreatAndHeal(hunter, runner.getPos(), movement, cfg);
+            combat.retreatAndHeal(hunter, runner.getEntityPos(), movement, cfg);
             return;
         }
 

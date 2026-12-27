@@ -51,14 +51,14 @@ public final class SurvivalProgressionController {
 
     private boolean gatherMatching(ManhuntAgentEntity agent, MovementAndClutchController movement,
                                    ManhuntConfig cfg, java.util.function.Predicate<BlockState> predicate) {
-        ServerWorld world = agent.getServerWorld();
+        ServerWorld world = agent.getEntityWorld();
         if (activeTarget == null || !predicate.test(world.getBlockState(activeTarget))) {
             activeTarget = mining.scanNearestBlock(world, agent.getBlockPos(), 16, predicate);
             breakTicks = 0;
         }
         if (activeTarget == null) return false;
 
-        if (agent.getPos().squaredDistanceTo(Vec3d.ofCenter(activeTarget)) > 12.0) {
+        if (agent.getEntityPos().squaredDistanceTo(Vec3d.ofCenter(activeTarget)) > 12.0) {
             movement.moveToward(agent, Vec3d.ofCenter(activeTarget), true, true, cfg);
         } else {
             agent.lookToward(Vec3d.ofCenter(activeTarget), 30f);

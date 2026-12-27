@@ -23,7 +23,7 @@ public final class MovementAndClutchController {
      * the safest available clutch in priority order.
      */
     public boolean tryEmergencyClutch(ManhuntAgentEntity agent, ManhuntConfig.DifficultyProfile profile) {
-        ServerWorld world = agent.getServerWorld();
+        ServerWorld world = agent.getEntityWorld();
         BlockPos feet = agent.getBlockPos();
         boolean inLava = world.getBlockState(feet).isOf(Blocks.LAVA) || world.getBlockState(feet.down()).isOf(Blocks.LAVA);
         boolean dangerousFall = !agent.isOnGround() && agent.fallDistance >= 3.5f && agent.getVelocity().y < -0.42;
@@ -45,7 +45,7 @@ public final class MovementAndClutchController {
         // 1. Water bucket clutch
         if (agent.selectItem(s -> s.isOf(Items.WATER_BUCKET))) {
             world.setBlockState(feet, Blocks.WATER.getDefaultState());
-            agent.getInventory().setStack(agent.getInventory().selectedSlot, Items.BUCKET.getDefaultStack());
+            agent.getInventory().setStack(agent.getInventory().getSelectedSlot(), Items.BUCKET.getDefaultStack());
             agent.fallDistance = 0f;
             agent.swingHand(Hand.MAIN_HAND);
             return true;
@@ -53,7 +53,7 @@ public final class MovementAndClutchController {
         // 2. Powder snow bucket clutch
         if (agent.selectItem(s -> s.isOf(Items.POWDER_SNOW_BUCKET))) {
             world.setBlockState(feet, Blocks.POWDER_SNOW.getDefaultState());
-            agent.getInventory().setStack(agent.getInventory().selectedSlot, Items.BUCKET.getDefaultStack());
+            agent.getInventory().setStack(agent.getInventory().getSelectedSlot(), Items.BUCKET.getDefaultStack());
             agent.fallDistance = 0f;
             return true;
         }
@@ -85,7 +85,7 @@ public final class MovementAndClutchController {
     }
 
     public void moveToward(ManhuntAgentEntity agent, Vec3d target, boolean sprint, boolean allowBridge, ManhuntConfig cfg) {
-        ServerWorld world = agent.getServerWorld();
+        ServerWorld world = agent.getEntityWorld();
         agent.lookToward(new Vec3d(target.x, agent.getEyeY(), target.z), 22.0f);
 
         Vec3d dir = new Vec3d(target.x - agent.getX(), 0, target.z - agent.getZ());

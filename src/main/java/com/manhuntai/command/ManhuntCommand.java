@@ -4,6 +4,7 @@ import com.manhuntai.config.ConfigManager;
 import com.manhuntai.config.ManhuntConfig;
 import com.manhuntai.game.ManhuntManager;
 import com.manhuntai.network.ManhuntNetworking;
+import com.manhuntai.util.ManhuntPermissions;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -19,7 +20,7 @@ public final class ManhuntCommand {
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(CommandManager.literal("manhunt")
-                .requires(src -> src.hasPermissionLevel(2))
+                .requires(src -> ManhuntPermissions.isOperator(src.getPermissions()))
                 .executes(ctx -> {
                     ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
                     ManhuntNetworking.sendOpenGui(player);

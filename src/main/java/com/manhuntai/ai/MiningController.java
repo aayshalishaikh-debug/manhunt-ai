@@ -5,7 +5,7 @@ import com.manhuntai.entity.ManhuntAgentEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
-import net.minecraft.item.PickaxeItem;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -19,7 +19,7 @@ public final class MiningController {
 
     public boolean mineNearest(ManhuntAgentEntity agent, MovementAndClutchController movement,
                                ManhuntConfig cfg, Predicate<BlockState> predicate) {
-        ServerWorld world = agent.getServerWorld();
+        ServerWorld world = agent.getEntityWorld();
         if (targetOre == null || !predicate.test(world.getBlockState(targetOre))) {
             targetOre = scanNearestBlock(world, agent.getBlockPos(), 18, predicate);
             progressTicks = 0;
@@ -31,12 +31,12 @@ public final class MiningController {
             agent.placeSpecificBlock(agent.getBlockPos(), Items.TORCH, Blocks.TORCH.getDefaultState());
         }
 
-        if (agent.getPos().squaredDistanceTo(Vec3d.ofCenter(targetOre)) > 12.0) {
+        if (agent.getEntityPos().squaredDistanceTo(Vec3d.ofCenter(targetOre)) > 12.0) {
             movement.moveToward(agent, Vec3d.ofCenter(targetOre), true, true, cfg);
             return true;
         }
 
-        agent.selectItem(s -> s.getItem() instanceof PickaxeItem);
+        agent.selectItem(s -> s.isIn(ItemTags.PICKAXES));
         agent.lookToward(Vec3d.ofCenter(targetOre), 30f);
         progressTicks++;
         if (progressTicks >= 20) {

@@ -2,13 +2,11 @@ package com.manhuntai.entity;
 
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
-import net.minecraft.network.PacketCallbacks;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Lightweight network handler allowing ServerPlayerEntity agents to tick on the server
@@ -35,11 +33,6 @@ public final class FakePlayerConnection extends ServerPlayNetworkHandler {
 
     @Override
     public void sendPacket(Packet<?> packet) {
-        // Discarded for server-controlled agents
-    }
-
-    @Override
-    public void send(Packet<?> packet, @Nullable PacketCallbacks callbacks) {
         // Discarded for server-controlled agents
     }
 }

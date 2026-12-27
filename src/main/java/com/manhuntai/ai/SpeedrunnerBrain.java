@@ -23,18 +23,18 @@ public final class SpeedrunnerBrain {
         double nearestDistSq = 256.0;
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             if (p.getUuid().equals(runner.getUuid()) || p.isSpectator()) continue;
-            if (!p.getWorld().getRegistryKey().equals(runner.getWorld().getRegistryKey())) continue;
+            if (!p.getEntityWorld().getRegistryKey().equals(runner.getEntityWorld().getRegistryKey())) continue;
             double d2 = p.squaredDistanceTo(runner);
             if (d2 < nearestDistSq) {
                 nearestDistSq = d2;
-                nearestThreat = p.getPos();
+                nearestThreat = p.getEntityPos();
             }
         }
 
         // Flee when a Hunter closes in and Speedrunner is under-geared or low HP
         if (nearestThreat != null && (nearestDistSq < 120.0 || runner.getHealth() < 13.0f)) {
-            Vec3d escape = runner.getPos().subtract(nearestThreat).normalize().multiply(16.0);
-            movement.moveToward(runner, runner.getPos().add(escape), true, true, cfg);
+            Vec3d escape = runner.getEntityPos().subtract(nearestThreat).normalize().multiply(16.0);
+            movement.moveToward(runner, runner.getEntityPos().add(escape), true, true, cfg);
             return;
         }
 

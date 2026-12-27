@@ -4,6 +4,7 @@ import com.manhuntai.ManhuntMod;
 import com.manhuntai.config.ConfigManager;
 import com.manhuntai.config.ManhuntConfig;
 import com.manhuntai.game.ManhuntManager;
+import com.manhuntai.util.ManhuntPermissions;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryByteBuf;
@@ -64,7 +65,7 @@ public final class ManhuntNetworking {
     public static void registerServerReceivers() {
         ServerPlayNetworking.registerGlobalReceiver(UpdateConfigC2SPayload.ID, (payload, context) -> {
             ServerPlayerEntity player = context.player();
-            if (!player.hasPermissionLevel(2)) return;
+            if (!ManhuntPermissions.isOperator(player.getPermissions())) return;
             context.server().execute(() -> {
                 try {
                     ManhuntConfig updated = ConfigManager.fromJson(payload.configJson());
@@ -77,7 +78,7 @@ public final class ManhuntNetworking {
 
         ServerPlayNetworking.registerGlobalReceiver(ManhuntActionC2SPayload.ID, (payload, context) -> {
             ServerPlayerEntity player = context.player();
-            if (!player.hasPermissionLevel(2)) return;
+            if (!ManhuntPermissions.isOperator(player.getPermissions())) return;
             context.server().execute(() -> {
                 ManhuntManager manager = ManhuntManager.getInstance();
                 if ("start".equals(payload.action())) {
